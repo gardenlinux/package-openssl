@@ -1,9 +1,31 @@
-version_orig="3.5.5"
-version="$version_orig-1"
-git_src --branch "debian/openssl-$version" "https://salsa.debian.org/debian/openssl.git"
+apt-get install -y --no-install-recommends curl ca-certificates
+
+curl -sSLf https://snapshot.debian.org/archive/debian-security/20261204T051318Z/pool/updates/main/o/openssl/openssl_3.5.10.orig.tar.gz -o /tmp/orig.tar.gz
+echo "ac76a8328b88684130bd89ade4ae30e2627fe0ab  /tmp/orig.tar.gz" | sha1sum -c
+
+cat /tmp/orig.tar.gz \
+| gunzip \
+| tee "$dir/orig.tar" \
+| tar --extract --strip-components 1 --directory "$dir/src"
+
+rm /tmp/orig.tar.gz
+
+mkdir "$dir/src/debian"
+
+curl -sSLf https://snapshot.debian.org/archive/debian-security/20261204T051318Z/pool/updates/main/o/openssl/openssl_3.5.10-1~deb13u1.debian.tar.xz -o /tmp/debian.tar.xz
+echo "e2bbdb47732bc38c49a703a79a0087e14091ac93  /tmp/debian.tar.xz" | sha1sum -c
+
+cat /tmp/debian.tar.xz \
+| unxz \
+| tar --extract --strip-components 1 --directory "$dir/src/debian"
+
+rm /tmp/debian.tar.xz
 
 import_upstream_patches
-version_suffix="gl58~bp1877"
+
+version="3.5.10-1"
+version_suffix="gl59~bp1877"
 fips_version_suffix=$(echo "${version_suffix}" | cut -d~ -f1)
 sed "s/SED_MARKER_FOR_FIPS_VERSION/$fips_version_suffix/" <patches-debian/rules.patch.tpl > patches-debian/rules.patch
+
 apply_patches patches-debian
